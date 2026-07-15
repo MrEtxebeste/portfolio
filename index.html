@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Javier Echeveste — Backend Engineer, Edge & IA en producción</title>
+<style>
+  :root {
+    --bg: #0E1218;
+    --bg-panel: #161B24;
+    --bg-panel-hover: #1C2330;
+    --bg-inset: #0A0D12;
+    --border: #262E3D;
+    --border-soft: #1E2530;
+    --text-primary: #E9E7DE;
+    --text-secondary: #B8BEC9;
+    --text-muted: #6F7889;
+    --accent-teal: #5FB8C4;
+    --accent-amber: #E3A648;
+    --accent-green: #74C69D;
+    --accent-red: #D97E7E;
+    --font-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", "Fira Code", Consolas, "Liberation Mono", monospace;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --radius: 10px;
+    --max-w: 880px;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection { background: var(--accent-teal); color: #0E1218; }
+
+  a { color: var(--accent-teal); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  a:focus-visible, button:focus-visible, .proj-head:focus-visible {
+    outline: 2px solid var(--accent-teal);
+    outline-offset: 3px;
+  }
+
+  .wrap {
+    max-width: var(--max-w);
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* ---------- background texture: faint scanline / grid ---------- */
+  .bg-grid {
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--border-soft) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border-soft) 1px, transparent 1px);
+    background-size: 64px 64px;
+    opacity: 0.25;
+    pointer-events: none;
+    z-index: 0;
+    mask-image: linear-gradient(to bottom, black, transparent 70%);
+  }
+
+  /* ---------- HERO ---------- */
+  .hero {
+    position: relative;
+    padding: 88px 0 56px;
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--accent-teal);
+    letter-spacing: 0.04em;
+    margin: 0 0 18px;
+    opacity: 0;
+    animation: rise 0.6s ease forwards;
+  }
+  .eyebrow::before { content: "$ "; color: var(--text-muted); }
+  .eyebrow .cursor {
+    display: inline-block;
+    width: 8px; height: 15px;
+    background: var(--accent-teal);
+    margin-left: 4px;
+    vertical-align: -2px;
+    animation: blink 1.1s step-end infinite;
+  }
+
+  h1.name {
+    font-family: var(--font-mono);
+    font-size: clamp(32px, 6vw, 52px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0 0 12px;
+    opacity: 0;
+    animation: rise 0.6s ease 0.15s forwards;
+  }
+
+  .role-line {
+    font-size: clamp(17px, 2.4vw, 20px);
+    color: var(--text-secondary);
+    margin: 0 0 22px;
+    max-width: 62ch;
+    opacity: 0;
+    animation: rise 0.6s ease 0.3s forwards;
+  }
+  .role-line strong { color: var(--text-primary); font-weight: 600; }
+
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 40px;
+    opacity: 0;
+    animation: rise 0.6s ease 0.42s forwards;
+  }
+  .meta-row span::before { content: "▸ "; color: var(--accent-amber); }
+
+  /* status strip - the signature element */
+  .status-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    opacity: 0;
+    animation: rise 0.6s ease 0.55s forwards;
+  }
+  .status-cell {
+    background: var(--bg-panel);
+    padding: 18px 18px 16px;
+  }
+  .status-cell .dot {
+    display: inline-block;
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--accent-green);
+    margin-right: 7px;
+    box-shadow: 0 0 8px var(--accent-green);
+  }
+  .status-cell .stat-num {
+    font-family: var(--font-mono);
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--text-primary);
+    display: block;
+    margin: 8px 0 4px;
+  }
+  .status-cell .stat-label {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+  .status-cell .stat-tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent-teal);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+
+  /* ---------- SECTIONS generic ---------- */
+  section { position: relative; z-index: 1; padding: 56px 0; border-bottom: 1px solid var(--border); }
+  section:last-of-type { border-bottom: none; }
+
+  .section-label {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--accent-teal);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin: 0 0 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-label::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .about p { color: var(--text-secondary); max-width: 68ch; font-size: 15.5px; }
+  .about p strong { color: var(--text-primary); }
+
+  /* ---------- EXPERIENCE ---------- */
+  .timeline { display: flex; flex-direction: column; gap: 22px; }
+  .tl-item { display: grid; grid-template-columns: 140px 1fr; gap: 18px; }
+  @media (max-width: 560px) { .tl-item { grid-template-columns: 1fr; gap: 4px; } }
+  .tl-date { font-family: var(--font-mono); font-size: 12.5px; color: var(--text-muted); padding-top: 2px; }
+  .tl-role { font-weight: 600; color: var(--text-primary); font-size: 15px; }
+  .tl-org { color: var(--accent-teal); font-size: 13.5px; margin-bottom: 4px; }
+  .tl-desc { color: var(--text-secondary); font-size: 14px; }
+
+  /* ---------- PROJECTS ---------- */
+  .proj-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 14px;
+    overflow: hidden;
+    transition: border-color 0.2s ease;
+  }
+  .proj-card:hover { border-color: #333d52; }
+
+  .proj-head {
+    width: 100%;
+    background: none;
+    border: none;
+    color: inherit;
+    font-family: inherit;
+    text-align: left;
+    padding: 20px 22px;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .proj-head:hover { background: var(--bg-panel-hover); }
+
+  .proj-head-left { flex: 1; }
+  .proj-idx {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+  }
+  .proj-title { font-size: 18px; font-weight: 700; color: var(--text-primary); margin: 4px 0 5px; }
+  .proj-tagline { font-size: 14px; color: var(--accent-amber); font-style: italic; margin-bottom: 6px; }
+  .proj-oneline { font-size: 14px; color: var(--text-secondary); max-width: 58ch; }
+
+  .proj-badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .badge {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .badge.solo { border-color: rgba(116,198,157,0.35); color: var(--accent-green); }
+  .badge.team { border-color: rgba(227,166,72,0.35); color: var(--accent-amber); }
+
+  .chevron {
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+    font-size: 18px;
+    transition: transform 0.25s ease;
+    flex-shrink: 0;
+    margin-top: 4px;
+  }
+  .proj-card.open .chevron { transform: rotate(90deg); color: var(--accent-teal); }
+
+  .proj-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.35s ease;
+  }
+  .proj-card.open .proj-body { max-height: 3200px; }
+
+  .proj-body-inner {
+    padding: 4px 22px 26px;
+    border-top: 1px solid var(--border-soft);
+  }
+
+  .proj-sub-label {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin: 22px 0 10px;
+  }
+
+  .arch-box {
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    overflow-x: auto;
+    white-space: pre;
+  }
+  .arch-box .arrow { color: var(--accent-teal); }
+
+  ul.decision-list, ul.challenge-list {
+    margin: 0; padding: 0; list-style: none;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  ul.decision-list li, ul.challenge-list li {
+    font-size: 14px;
+    color: var(--text-secondary);
+    padding-left: 18px;
+    position: relative;
+  }
+  ul.decision-list li::before {
+    content: "▸";
+    position: absolute; left: 0; color: var(--accent-teal);
+  }
+  ul.challenge-list li::before {
+    content: "!";
+    position: absolute; left: 2px; color: var(--accent-amber);
+    font-family: var(--font-mono); font-weight: 700;
+  }
+  ul.decision-list li strong, ul.challenge-list li strong { color: var(--text-primary); }
+
+  table.metrics {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+  table.metrics td { padding: 8px 10px; border-bottom: 1px solid var(--border-soft); }
+  table.metrics td:first-child { color: var(--text-muted); }
+  table.metrics td:last-child {
+    font-family: var(--font-mono);
+    color: var(--accent-green);
+    text-align: right;
+    font-weight: 600;
+  }
+
+  .stack-tags { display: flex; flex-wrap: wrap; gap: 7px; }
+  .stack-tag {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding: 4px 10px;
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    color: var(--text-secondary);
+  }
+
+  ul.bullet-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 9px; }
+  ul.bullet-list li {
+    font-size: 14px; color: var(--text-secondary); padding-left: 16px; position: relative;
+  }
+  ul.bullet-list li::before { content: "—"; position: absolute; left: 0; color: var(--text-muted); }
+
+  .note-box {
+    margin-top: 20px;
+    background: var(--bg-inset);
+    border-left: 2px solid var(--accent-amber);
+    padding: 10px 14px;
+    font-size: 13px;
+    color: var(--text-muted);
+    border-radius: 0 6px 6px 0;
+  }
+
+  /* ---------- SKILLS ---------- */
+  .skills-grid { display: flex; flex-wrap: wrap; gap: 9px; }
+  .skill-pill {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    padding: 7px 13px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    color: var(--text-secondary);
+    background: var(--bg-panel);
+  }
+
+  /* ---------- CONTACT ---------- */
+  .contact-block {
+    display: flex; flex-wrap: wrap; gap: 28px;
+    align-items: baseline;
+  }
+  .contact-block a { font-family: var(--font-mono); font-size: 15px; }
+  footer.foot {
+    padding: 30px 0 60px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+    .eyebrow, h1.name, .role-line, .meta-row, .status-strip { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">whoami<span class="cursor"></span></p>
+    <h1 class="name">Javier Echeveste Zayas</h1>
+    <p class="role-line">
+      <strong>Backend Engineer</strong> especializado en llevar sistemas de IA de la demo a producción real —
+      ERPs, agentes con acceso auditado a bases de datos, y guardrails que impiden que un LLM
+      rompa algo que importa.
+    </p>
+    <div class="meta-row">
+      <span>Barcelona, España</span>
+      <span>NearbySensor — Backend Engineer &amp; Team Lead</span>
+      <span>Máster en IA (UNIR, en curso)</span>
+    </div>
+
+    <div class="status-strip">
+      <div class="status-cell">
+        <span class="stat-tag"><span class="dot"></span>AuditorIA</span>
+        <span class="stat-num">477</span>
+        <span class="stat-label">documentos procesados en producción real, 91–99% publicados sin intervención manual</span>
+      </div>
+      <div class="status-cell">
+        <span class="stat-tag"><span class="dot"></span>nbs-mcp</span>
+        <span class="stat-num">59</span>
+        <span class="stat-label">tools MCP con acceso auditado y con prepared statements a producción</span>
+      </div>
+      <div class="status-cell">
+        <span class="stat-tag"><span class="dot"></span>QPass</span>
+        <span class="stat-num">93×</span>
+        <span class="stat-label">mejora de rendimiento en consultas sobre tablas de 20M+ registros</span>
+      </div>
+      <div class="status-cell">
+        <span class="stat-tag"><span class="dot"></span>nbs_chat</span>
+        <span class="stat-num">0</span>
+        <span class="stat-label">escrituras ejecutadas por un LLM sin confirmación humana explícita</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="about">
+  <div class="wrap">
+    <p class="section-label">Sobre mí</p>
+    <p>
+      Diseño y construyo la capa que hace posible llevar inteligencia artificial a sistemas que ya funcionan de verdad:
+      ERPs, bases de datos de producción, control de accesos físico. No me interesa la demo que impresiona una vez —
+      me interesa el sistema que sigue funcionando cuando el volumen sube, cuando dos usuarios pulsan "Publicar" a la
+      vez, o cuando el modelo de IA decide algo que no debería poder ejecutar solo.
+    </p>
+    <p>
+      En <strong>NearbySensor</strong> lidero un equipo de 5 personas construyendo infraestructura de Edge Computing e
+      IA: desde conectores documentales con LLMs hasta servidores MCP que dan a agentes acceso controlado a datos
+      reales. Estoy compaginando esto con un <strong>Máster en Inteligencia Artificial</strong> (UNIR), donde además
+      participé en un proyecto real de agentes de IA sobre un sistema de control de accesos de un edificio corporativo.
+    </p>
+  </div>
+</section>
+
+<section class="experience">
+  <div class="wrap">
+    <p class="section-label">Experiencia</p>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-date">Jun 2022 — Presente</div>
+        <div>
+          <div class="tl-role">Backend Engineer &amp; Team Lead</div>
+          <div class="tl-org">NearbySensor · Barcelona</div>
+          <div class="tl-desc">
+            Lidero un equipo de 5 desarrolladores construyendo servicios backend de alto rendimiento en Python/Flask
+            que sostienen productos de IA en producción: modelos predictivos, conectores documentales con LLMs y
+            servidores MCP con acceso auditado a la plataforma.
+          </div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">2021 — 2022</div>
+        <div>
+          <div class="tl-role">Ingeniero de Soluciones Inteligentes</div>
+          <div class="tl-org">C&amp;G Carandini S.A.U.</div>
+          <div class="tl-desc">Automatización de control de alumbrado a gran escala, integración de protocolos de comunicación y puesta en marcha en condiciones reales.</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">2020 — 2021</div>
+        <div>
+          <div class="tl-role">Consultor de Ingeniería (I+D+i)</div>
+          <div class="tl-org">Freelance</div>
+          <div class="tl-desc">Asesoría técnica y análisis de viabilidad para proyectos de innovación tecnológica.</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">2018</div>
+        <div>
+          <div class="tl-role">Product Development Engineer (IoT)</div>
+          <div class="tl-org">Electron Dynamics · Southampton, UK</div>
+          <div class="tl-desc">Sistema de sensorización IoT basado en GSM para monitorización ambiental remota.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="projects" id="projects">
+  <div class="wrap">
+    <p class="section-label">Proyectos — log de sistema</p>
+
+    <!-- PROJECT 1: AuditorIA -->
+    <div class="proj-card">
+      <button class="proj-head" aria-expanded="false">
+        <div class="proj-head-left">
+          <div class="proj-idx">PROJ_01 · NEARBYSENSOR · EN PRODUCCIÓN</div>
+          <div class="proj-title">AuditorIA</div>
+          <div class="proj-tagline">De la factura en PDF al ERP, sin manos en medio</div>
+          <div class="proj-oneline">
+            Conector documental que usa IA para leer, validar y publicar facturas, albaranes y presupuestos en
+            Microsoft Dynamics 365 Business Central, cruzando cada documento contra el ERP antes de dejarlo pasar.
+          </div>
+          <div class="proj-badges">
+            <span class="badge solo">Autoría individual</span>
+            <span class="badge">Python · Flask · Gemini · Business Central</span>
+          </div>
+        </div>
+        <span class="chevron">›</span>
+      </button>
+      <div class="proj-body">
+        <div class="proj-body-inner">
+
+          <p class="proj-sub-label">Arquitectura</p>
+          <div class="arch-box">Usuario <span class="arrow">→</span> /upload (PDF)
+  <span class="arrow">→</span> Gemini extrae datos con comprensión de contexto (no OCR clásico)
+  <span class="arrow">→</span> motor de validación cruza en tiempo real contra Business Central
+       (proveedor · proyecto · IVA · importes · duplicados)
+  <span class="arrow">→</span> solo si cuadra: publicación batch a la Tabla Conector de BC
+Arquitectura multi-empresa por sesión: cada login resuelve su Company de BC —
+lista para escalar de 1 a 15 empresas del grupo sin cambios de código.</div>
+
+          <p class="proj-sub-label">Decisiones técnicas</p>
+          <ul class="decision-list">
+            <li><strong>Multi-empresa por sesión</strong>, no hardcodeado: cada usuario resuelve dinámicamente su Company de Business Central al hacer login.</li>
+            <li><strong>Lock in-process con debounce</strong> que evita publicar dos veces el mismo documento en menos de 2s ante doble clic o dos revisores simultáneos.</li>
+            <li><strong>Tolerancia numérica + Decimal</strong>: comparación tolerante para detectar discrepancias de céntimos, aritmética exacta para calcular importes.</li>
+            <li><strong>Motor de validación con jerarquía de severidad</strong>: un "OK" nunca puede pisar un "Error" ya registrado para el mismo campo.</li>
+          </ul>
+
+          <p class="proj-sub-label">Retos resueltos</p>
+          <ul class="challenge-list">
+            <li>Reconciliación de líneas de pedido entre IA y ERP <strong>sin claves primarias compartidas</strong>, resuelta con un algoritmo de fallback en cascada (secuencia → referencia de artículo → plantilla).</li>
+            <li>Unificación de <strong>dos superficies de API distintas del mismo ERP</strong> (OData V4 clásico + REST v2.0 custom) bajo una sola interfaz de cliente.</li>
+          </ul>
+
+          <p class="proj-sub-label">Métricas reales de producción</p>
+          <table class="metrics">
+            <tr><td>Documentos procesados (piloto, ~4 meses)</td><td>477</td></tr>
+            <tr><td>Publicación automática sin intervención manual</td><td>91–99%</td></tr>
+            <tr><td>Discrepancias sin resolver tras el motor de validación</td><td>7.7%</td></tr>
+            <tr><td>Tokens de IA procesados en producción</td><td>4.86M</td></tr>
+            <tr><td>Tiempo medio de extracción por documento</td><td>17s</td></tr>
+            <tr><td>Escalabilidad ya validada en BD</td><td>1 → 15 empresas</td></tr>
+          </table>
+
+          <p class="proj-sub-label">Stack</p>
+          <div class="stack-tags">
+            <span class="stack-tag">Python</span><span class="stack-tag">Flask</span>
+            <span class="stack-tag">Gunicorn/gevent</span><span class="stack-tag">Google Gemini API</span>
+            <span class="stack-tag">MySQL</span><span class="stack-tag">OAuth 2.0</span>
+            <span class="stack-tag">Business Central (OData V4 / REST)</span>
+          </div>
+
+          <p class="proj-sub-label">Para el CV / LinkedIn</p>
+          <ul class="bullet-list">
+            <li>Diseñé e implementé un conector documental con IA que procesa facturas, albaranes y presupuestos reales, alcanzando 91–99% de publicación automática al ERP sin intervención manual.</li>
+            <li>Construí un motor de validación con tolerancia numérica configurable que cruza en tiempo real contra el ERP, reduciendo a 7.7% la tasa de discrepancias sin resolver.</li>
+            <li>Diseñé la arquitectura multi-empresa desde el inicio, permitiendo escalar el sistema de 1 a 15 empresas del grupo sin cambios de código.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROJECT 2: nbs-mcp -->
+    <div class="proj-card">
+      <button class="proj-head" aria-expanded="false">
+        <div class="proj-head-left">
+          <div class="proj-idx">PROJ_02 · NEARBYSENSOR · INFRAESTRUCTURA INTERNA</div>
+          <div class="proj-title">nbs-mcp</div>
+          <div class="proj-tagline">Darle a un LLM acceso a producción, sin darle las llaves</div>
+          <div class="proj-oneline">
+            Servidor MCP (Model Context Protocol) con 59 tools que da a agentes de IA acceso controlado y auditado
+            a la plataforma real de NearbySensor — lectura/escritura de BD, gestión de agentes IoT remotos y
+            búsqueda semántica sobre la wiki interna.
+          </div>
+          <div class="proj-badges">
+            <span class="badge solo">Autoría individual</span>
+            <span class="badge">Python · MCP · MySQL</span>
+          </div>
+        </div>
+        <span class="chevron">›</span>
+      </button>
+      <div class="proj-body">
+        <div class="proj-body-inner">
+
+          <p class="proj-sub-label">Arquitectura</p>
+          <div class="arch-box">Cliente MCP (Claude Code / nbs_chat) <span class="arrow">→</span> 59 tools, contrato uniforme {ok, data, error}
+  ├─ CRUD de dominio IoT (sensores, eventos, variables, alarmas)
+  ├─ Permisos por objeto (diagnóstico y grant)
+  ├─ Ciclo de vida del agente remoto + "terraform plan" de despliegue
+  └─ Búsqueda híbrida sobre wiki interna (BM25 + embeddings)
+       <span class="arrow">→</span> servidor NBS real (MySQL + PHP + systemd), un perfil por cliente</div>
+
+          <p class="proj-sub-label">Decisiones técnicas</p>
+          <ul class="decision-list">
+            <li><strong>Prepared statements siempre</strong>; identificadores dinámicos de tabla/columna validados por regex antes de incrustarlos en la query — nunca un identificador libre del LLM.</li>
+            <li><strong>SELECT ... FOR UPDATE</strong> para toda numeración secuencial, resuelto una sola vez y reutilizado por 6+ módulos en vez de reimplementarlo por feature.</li>
+            <li><strong>Verificación post-escritura obligatoria</strong>: un HTTP 200 del backend legacy no garantiza que la fila se insertó, así que siempre se relee de BD.</li>
+            <li><strong>"Terraform plan" de solo lectura</strong> para despliegues: calcula qué cambiaría en BD/filesystem/systemd sin tocar nada, detectando conflictos antes de ejecutar.</li>
+          </ul>
+
+          <p class="proj-sub-label">Retos resueltos</p>
+          <ul class="challenge-list">
+            <li>Contrato de codificación distinto entre el MCP (Python) y el editor web (PHP) para el mismo campo — detectado <strong>reproduciendo manualmente el bug</strong> contra datos reales, no desde ninguna especificación escrita.</li>
+            <li>Condición de carrera real en numeración secuencial bajo escritores concurrentes, resuelta de forma genérica en vez de parche por tabla.</li>
+          </ul>
+
+          <p class="proj-sub-label">Métricas</p>
+          <table class="metrics">
+            <tr><td>Tools MCP expuestas</td><td>59</td></tr>
+            <tr><td>Tests (verificados en ejecución)</td><td>367 passed</td></tr>
+            <tr><td>Invocaciones auditadas en log</td><td>2.275</td></tr>
+            <tr><td>Documentación indexada</td><td>~1.359 archivos</td></tr>
+            <tr><td>Tiempo de carga (cache hit vs. reindex)</td><td>70ms vs 1.6s</td></tr>
+          </table>
+
+          <p class="proj-sub-label">Stack</p>
+          <div class="stack-tags">
+            <span class="stack-tag">Python</span><span class="stack-tag">FastMCP</span>
+            <span class="stack-tag">pymysql</span><span class="stack-tag">httpx</span>
+            <span class="stack-tag">fastembed</span><span class="stack-tag">LiteLLM</span>
+            <span class="stack-tag">pytest</span>
+          </div>
+
+          <p class="proj-sub-label">Para el CV / LinkedIn</p>
+          <ul class="bullet-list">
+            <li>Diseñé un servidor MCP con 59 tools que da a agentes LLM acceso auditado y con prepared statements a la base de datos de producción de múltiples clientes.</li>
+            <li>Implementé un indexador híbrido de documentación (BM25 + embeddings densos) sobre 1.359 documentos internos, reduciendo el tiempo de carga de 1.6s a 70ms.</li>
+            <li>Diseñé un "terraform-plan" de solo lectura que anticipa conflictos de despliegue antes de que un agente de IA ejecute cambios reales en el sistema.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROJECT 3: nbs_chat -->
+    <div class="proj-card">
+      <button class="proj-head" aria-expanded="false">
+        <div class="proj-head-left">
+          <div class="proj-idx">PROJ_03 · NEARBYSENSOR · IA AGÉNTICA CON GUARDRAILS</div>
+          <div class="proj-title">nbs_chat</div>
+          <div class="proj-tagline">Que el modelo proponga, nunca que ejecute solo</div>
+          <div class="proj-oneline">
+            Servicio que convierte el MCP interno en un asistente de IA embebido en el chat web de la plataforma:
+            decide con lógica de servidor (nunca del modelo) qué puede ver o tocar cada usuario, y exige confirmación
+            humana explícita antes de cualquier escritura.
+          </div>
+          <div class="proj-badges">
+            <span class="badge solo">Autoría individual</span>
+            <span class="badge">FastAPI · LiteLLM · Seguridad de agentes</span>
+          </div>
+        </div>
+        <span class="chevron">›</span>
+      </button>
+      <div class="proj-body">
+        <div class="proj-body-inner">
+
+          <p class="proj-sub-label">Arquitectura</p>
+          <div class="arch-box">Chat web (PHP) <span class="arrow">→</span> service.py (FastAPI) <span class="arrow">→</span> Scope por usuario (fail-safe deny-all)
+  <span class="arrow">→</span> agent_loop (LiteLLM ↔ Gemini)
+       ├─ tool de lectura   <span class="arrow">→</span> gate + scope <span class="arrow">→</span> nbs-mcp
+       └─ tool de escritura <span class="arrow">→</span> PAUSA, pide confirmación humana
+                                (nunca se ejecuta directamente)
+  <span class="arrow">→</span> usuario confirma <span class="arrow">→</span> se inyecta el propietario real <span class="arrow">→</span> se ejecuta</div>
+
+          <p class="proj-sub-label">Decisiones técnicas</p>
+          <ul class="decision-list">
+            <li><strong>La identidad la fija siempre el proxy PHP</strong>, nunca el LLM ni el payload del chat — el usuario viene de la sesión, no de lo que "decida" el modelo.</li>
+            <li><strong>Default-deny explícito</strong>: de 59 tools disponibles, solo 57 están mapeadas por permiso; cualquier tool sin mapear es inalcanzable por diseño.</li>
+            <li><strong>Scope inmutable fail-safe</strong>: cualquier payload ausente o corrupto colapsa a "denegar todo", nunca a "permitir por defecto".</li>
+            <li><strong>Confirmación humana obligatoria</strong> para toda escritura: el modelo puede proponer una acción, solo un clic humano la ejecuta.</li>
+            <li><strong>Defensa contra inyección de prompt indirecta</strong>: todo output de una tool se envuelve en una frontera estructural explícita antes de mostrárselo al LLM.</li>
+          </ul>
+
+          <p class="proj-sub-label">Retos resueltos</p>
+          <ul class="challenge-list">
+            <li>Exponer un mismo MCP sin autenticación propia a usuarios con distintos permisos y alcance, <strong>sin tocar el MCP</strong> — toda la autorización vive en esta capa de mediación.</li>
+            <li>Inyección de prompt indirecta <strong>real, hallada en red-team</strong>: una cadena maliciosa embebida en un dato se interpretaba como instrucción de sistema. Mitigada y cubierta con suite de tests dedicada.</li>
+            <li>Bug de producción silencioso donde ninguna tool de escritura llegaba nunca al LLM por un fallo de orden en el filtrado — corregido y blindado con test de regresión.</li>
+          </ul>
+
+          <p class="proj-sub-label">Métricas</p>
+          <table class="metrics">
+            <tr><td>Tools tras el gate de permisos</td><td>57 de 59</td></tr>
+            <tr><td>Funciones de test en el repo</td><td>522</td></tr>
+            <tr><td>Líneas de código</td><td>~3.723</td></tr>
+          </table>
+
+          <p class="proj-sub-label">Stack</p>
+          <div class="stack-tags">
+            <span class="stack-tag">FastAPI</span><span class="stack-tag">uvicorn (SSE)</span>
+            <span class="stack-tag">LiteLLM</span><span class="stack-tag">MCP client</span>
+            <span class="stack-tag">Pydantic</span>
+          </div>
+
+          <p class="proj-sub-label">Para el CV / LinkedIn</p>
+          <ul class="bullet-list">
+            <li>Diseñé la capa de autorización de un asistente de IA con function-calling, implementando un modelo default-deny donde cualquier capacidad no mapeada explícitamente es inalcanzable.</li>
+            <li>Implementé un flujo de confirmación humana en dos fases para toda acción de escritura propuesta por el LLM, con inyección de propietario resuelta siempre por el servidor.</li>
+            <li>Diagnostiqué y mitigué una inyección de prompt indirecta real detectada en un ejercicio de red-team, verificada con una suite de tests dedicada.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROJECT 4: QPass -->
+    <div class="proj-card">
+      <button class="proj-head" aria-expanded="false">
+        <div class="proj-head-left">
+          <div class="proj-idx">PROJ_04 · PRÁCTICAS DE MÁSTER (NETMX) · PROYECTO DE EQUIPO</div>
+          <div class="proj-title">QPass Agent Orchestrator</div>
+          <div class="proj-tagline">Que el agente conteste rápido y nunca ejecute lo que no debe</div>
+          <div class="proj-oneline">
+            Asistente de IA en lenguaje natural para un sistema real de control de accesos (~35M de registros
+            históricos): responde preguntas de datos sin tocar nunca la base de datos en escritura, con un muro
+            de seguridad que bloquea cualquier intento de acción no autorizada antes de que llegue al modelo.
+          </div>
+          <div class="proj-badges">
+            <span class="badge team">Proyecto de equipo — mi rol: "Punto 4, Conectividad y Calidad"</span>
+            <span class="badge">CrewAI · FastAPI · RAG</span>
+          </div>
+        </div>
+        <span class="chevron">›</span>
+      </button>
+      <div class="proj-body">
+        <div class="proj-body-inner">
+
+          <div class="note-box">
+            Proyecto realizado en equipo durante las prácticas del Máster en IA. Mi responsabilidad formal
+            ("Punto 4") era la conectividad y calidad entre el agente y el backend — 57 entregables documentados
+            a mi nombre (~185h), incluyendo el motor de enrutado híbrido, el RAG y la metodología de evaluación.
+          </div>
+
+          <p class="proj-sub-label">Arquitectura (foco en mi capa)</p>
+          <div class="arch-box">Web "Asistente IA" (PHP/Yii) <span class="arrow">→</span> API del agente (FastAPI)
+  <span class="arrow">→</span> resolver_pre_crew(): muro de seguridad + enrutado
+       ├─ intento de escritura  <span class="arrow">→</span> RECHAZO determinista, nunca llega al LLM
+       ├─ falta contexto        <span class="arrow">→</span> pide aclaración
+       ├─ score alto            <span class="arrow">→</span> RAG híbrido (BM25+semántica) | JSON-RPC directo
+       └─ incierto (~41%)       <span class="arrow">→</span> lo decide la crew de agentes
+  <span class="arrow">→</span> Backend QPass (PHP/Yii + MySQL) — 39 métodos JSON-RPC, RBAC de 3 niveles</div>
+
+          <p class="proj-sub-label">Decisiones técnicas (mi capa)</p>
+          <ul class="decision-list">
+            <li><strong>RBAC de 3 niveles</strong> en el backend (visitante / vigilante / admin), con retrocompatibilidad total y errores descriptivos, no un 403 mudo.</li>
+            <li><strong>Validación estricta de tipos</strong> antes de ejecutar cualquier método, compatible con PHP 7.0 de producción.</li>
+            <li><strong>Resiliencia de conexión</strong>: pooling de sesión HTTP y retry con backoff condicionado a que el propio backend declare que tiene sentido reintentar.</li>
+            <li><strong>Proveedor de IA agnóstico vía LiteLLM</strong>: cambiar de proveedor es una variable de entorno, no un refactor.</li>
+          </ul>
+
+          <p class="proj-sub-label">Retos resueltos</p>
+          <ul class="challenge-list">
+            <li><strong>Tres optimizaciones de base de datos independientes</strong> sobre tablas de 20M+ registros, con mejoras de 2× a 93×, cada una entregada como migración versionada.</li>
+            <li>Bugs de producción encontrados <strong>evaluando con el LLM real</strong>, no en desarrollo: un endpoint que devolvía 92.000+ filas provocaba un error de rate limit del proveedor de IA; resuelto agregando en SQL antes de responder.</li>
+            <li>El muro de seguridad tenía huecos reales: verbos como "restringe el acceso" se colaban como aclaración en vez de rechazarse — corregido y verificado, incluida la cortesía como intento de evasión.</li>
+          </ul>
+
+          <p class="proj-sub-label">Métricas del Punto 4</p>
+          <table class="metrics">
+            <tr><td>Entregables técnicos propios</td><td>57 (~185h)</td></tr>
+            <tr><td>Métodos JSON-RPC catalogados</td><td>24 → 39</td></tr>
+            <tr><td>Optimización de BD (mejor caso)</td><td>93× más rápido</td></tr>
+            <tr><td>Suite de tests del agente</td><td>199 funciones</td></tr>
+            <tr><td>Precisión de enrutado (con LLM real)</td><td>92%</td></tr>
+            <tr><td>Latencia backend (P95, carga)</td><td>90ms</td></tr>
+          </table>
+
+          <p class="proj-sub-label">Stack</p>
+          <div class="stack-tags">
+            <span class="stack-tag">FastAPI</span><span class="stack-tag">CrewAI</span>
+            <span class="stack-tag">ChromaDB</span><span class="stack-tag">LiteLLM</span>
+            <span class="stack-tag">Redis</span><span class="stack-tag">PHP/Yii + MySQL</span>
+          </div>
+
+          <p class="proj-sub-label">Para el CV / LinkedIn</p>
+          <ul class="bullet-list">
+            <li>Diseñé la capa de conectividad y resiliencia entre un agente de IA y un backend legacy PHP/MySQL de un sistema real de control de accesos, sobre una suite de 73 pruebas de contrato en verde.</li>
+            <li>Diagnostiqué y resolví tres cuellos de botella de base de datos en tablas de más de 20 millones de registros (mejoras de 2× a 93×) mediante análisis EXPLAIN e indexación dirigida.</li>
+            <li>Diseñé 4 endpoints JSON-RPC nuevos específicamente para las necesidades de un agente de IA, evitando que el modelo recibiera volcados crudos de más de 90.000 filas.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section class="skills">
+  <div class="wrap">
+    <p class="section-label">Stack &amp; especialización</p>
+    <div class="skills-grid">
+      <span class="skill-pill">Python</span>
+      <span class="skill-pill">Flask / FastAPI</span>
+      <span class="skill-pill">Agentes de IA (MCP, CrewAI)</span>
+      <span class="skill-pill">LLMs en producción</span>
+      <span class="skill-pill">RAG híbrido</span>
+      <span class="skill-pill">MySQL / PostgreSQL</span>
+      <span class="skill-pill">Redis</span>
+      <span class="skill-pill">Docker</span>
+      <span class="skill-pill">Integración de ERP</span>
+      <span class="skill-pill">OAuth 2.0</span>
+      <span class="skill-pill">Prometheus / Grafana</span>
+      <span class="skill-pill">Liderazgo técnico</span>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="wrap">
+    <p class="section-label" style="margin-bottom:16px;">Contacto</p>
+    <div class="contact-block">
+      <a href="mailto:etxebeste93@gmail.com">etxebeste93@gmail.com</a>
+      <a href="https://www.linkedin.com/in/mretxebeste" target="_blank" rel="noopener">linkedin.com/in/mretxebeste</a>
+    </div>
+    <p style="margin-top:28px; color: var(--text-muted);">Barcelona, España · Abierto a nuevas oportunidades</p>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll('.proj-head').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var card = btn.closest('.proj-card');
+      var isOpen = card.classList.contains('open');
+      card.classList.toggle('open', !isOpen);
+      btn.setAttribute('aria-expanded', String(!isOpen));
+    });
+  });
+</script>
+
+</body>
+</html>
