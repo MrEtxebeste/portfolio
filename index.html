@@ -263,6 +263,16 @@
   }
   .badge.solo { border-color: rgba(116,198,157,0.35); color: var(--accent-green); }
   .badge.team { border-color: rgba(227,166,72,0.35); color: var(--accent-amber); }
+  .badge.platform { border-color: rgba(95,184,196,0.35); color: var(--accent-teal); }
+
+  .platform-block {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px 26px 28px;
+  }
+  .platform-block .proj-title { margin-top: 4px; }
+  .platform-block .proj-oneline { max-width: 66ch; }
 
   .chevron {
     font-family: var(--font-mono);
@@ -417,7 +427,7 @@
     </p>
     <div class="meta-row">
       <span>Barcelona, España</span>
-      <span>NearbySensor — Backend Engineer &amp; Team Lead</span>
+      <span>NearbySensor — Backend Engineer, Edge Computing &amp; IA</span>
       <span>Máster en IA (UNIR, en curso)</span>
     </div>
 
@@ -456,9 +466,9 @@
       vez, o cuando el modelo de IA decide algo que no debería poder ejecutar solo.
     </p>
     <p>
-      En <strong>NearbySensor</strong> lidero un equipo de 5 personas construyendo infraestructura de Edge Computing e
-      IA: desde conectores documentales con LLMs hasta servidores MCP que dan a agentes acceso controlado a datos
-      reales. Estoy compaginando esto con un <strong>Máster en Inteligencia Artificial</strong> (UNIR), donde además
+      En <strong>NearbySensor</strong> soy el ingeniero backend con conocimiento end-to-end de la plataforma,
+      construyendo infraestructura de Edge Computing e IA: desde conectores documentales con LLMs hasta
+      servidores MCP que dan a agentes acceso controlado a datos reales. Estoy compaginando esto con un <strong>Máster en Inteligencia Artificial</strong> (UNIR), donde además
       participé en un proyecto real de agentes de IA sobre un sistema de control de accesos de un edificio corporativo.
     </p>
   </div>
@@ -471,12 +481,12 @@
       <div class="tl-item">
         <div class="tl-date">Jun 2022 — Presente</div>
         <div>
-          <div class="tl-role">Backend Engineer &amp; Team Lead</div>
+          <div class="tl-role">Backend Engineer — Edge Computing &amp; IA</div>
           <div class="tl-org">NearbySensor · Barcelona</div>
           <div class="tl-desc">
-            Lidero un equipo de 5 desarrolladores construyendo servicios backend de alto rendimiento en Python/Flask
-            que sostienen productos de IA en producción: modelos predictivos, conectores documentales con LLMs y
-            servidores MCP con acceso auditado a la plataforma.
+            Conocimiento end-to-end de la plataforma, construyendo servicios backend de alto rendimiento en
+            Python/Flask que sostienen productos de IA en producción: modelos predictivos, conectores documentales
+            con LLMs y servidores MCP con acceso auditado a la plataforma.
           </div>
         </div>
       </div>
@@ -508,9 +518,84 @@
   </div>
 </section>
 
+<section class="platform">
+  <div class="wrap">
+    <p class="section-label">Los sistemas sobre los que trabajo</p>
+    <div class="platform-block">
+      <div class="proj-idx">NEARBYPLATFORM · CORE DEL EQUIPO, EN PRODUCCIÓN DESDE 2018</div>
+      <div class="proj-title">NearbyPlatform</div>
+      <div class="proj-oneline">
+        La plataforma IoT propietaria de NearbySensor: conecta cerca de 90 protocolos y dispositivos distintos
+        (buses industriales, domótica, tráfico, mensajería) con sistemas de destino como AWS IoT, Kafka o SCADA,
+        con una arquitectura data-driven que permite dar de alta una instalación cliente nueva configurando base
+        de datos, no desplegando código.
+      </div>
+      <div class="proj-badges">
+        <span class="badge platform">Plataforma del equipo — no es autoría individual</span>
+        <span class="badge solo">Contribución verificada: driver KNX/IP completo</span>
+      </div>
+
+      <p class="proj-sub-label" style="margin-top:22px;">Cómo la opero día a día</p>
+      <p style="font-size:14px; color:var(--text-secondary); max-width:66ch;">
+        La mantengo y extiendo en producción: despliego y configuro instalaciones cliente (capa <em>CustomApp</em>),
+        y como el comportamiento de cada instalación se define en base de datos (reglas, eventos, variables), buena
+        parte de ese trabajo de integración no queda registrado como código — es configuración, no commits.
+      </p>
+
+      <p class="proj-sub-label">Lo que sí construí yo, de extremo a extremo</p>
+      <ul class="challenge-list">
+        <li><strong>Driver KNX/IP completo</strong> (protocolo de domótica/automatización de edificios): conexión asíncrona resiliente con reconexión y backoff exponencial, codificación/decodificación de tipos de dato KNX, y métodos invocables desde reglas y frontend.</li>
+        <li><strong>Integración full-stack, no solo el driver</strong>: nueva pestaña en el panel de administración de sensores, entradas de idioma, y tabla dedicada para direcciones de grupo KNX.</li>
+      </ul>
+
+      <p class="proj-sub-label">Stack de la plataforma</p>
+      <div class="stack-tags">
+        <span class="stack-tag">Python asyncio</span><span class="stack-tag">~90 protocolos IoT</span>
+        <span class="stack-tag">KNX (xknx)</span><span class="stack-tag">BACnet / Modbus / OPC-UA</span>
+        <span class="stack-tag">AWS IoT / Kafka / MQTT</span><span class="stack-tag">MySQL / PostgreSQL / SQL Server</span>
+      </div>
+    </div>
+
+    <div class="platform-block" style="margin-top:14px;">
+      <div class="proj-idx">DESPLIEGUE CLIENTE ASG · RED DE DISTRIBUCIÓN DE AGUA · 2+ AÑOS EN PRODUCCIÓN</div>
+      <div class="proj-title">ASG</div>
+      <div class="proj-oneline">
+        Despliegue sobre NearbyPlatform para una red de distribución de agua: visor SCADA en tiempo real,
+        gestión de tarifas y usuarios, lógica de hidrantes, alarmas e historificación, sobre un modelo de red
+        GIS completo (19 sectores, miles de puntos de tubería).
+      </div>
+      <div class="proj-badges">
+        <span class="badge platform">Mayoritariamente cuenta compartida del equipo — no atribuible a mí</span>
+        <span class="badge solo">Contribución verificada: editor de sinópticos SVG del SCADA</span>
+      </div>
+
+      <p class="proj-sub-label" style="margin-top:22px;">Escala del sistema que opero</p>
+      <table class="metrics">
+        <tr><td>Señales configuradas (tipics / tags)</td><td>161 / 6.925</td></tr>
+        <tr><td>Dispositivos de campo (IRUs / PSs / IMUs)</td><td>1.724 / 2.405 / 63</td></tr>
+        <tr><td>PLCs con variables mapeadas</td><td>67 (4.002 variables)</td></tr>
+        <tr><td>Red GIS (sectores / tuberías)</td><td>19 / 7.656</td></tr>
+        <tr><td>Tiempo en producción</td><td>2+ años</td></tr>
+      </table>
+
+      <p class="proj-sub-label">Lo que sí construí yo</p>
+      <ul class="challenge-list">
+        <li>Diseñé el <strong>editor de sinópticos SVG</strong> del visor SCADA en tiempo real (dashboard hidráulico), incluyendo la lógica de guardado y permisos de los layouts.</li>
+        <li>Supervisé a <strong>becarios</strong> en tareas de desarrollo dentro de este proyecto (ramas de pruebas dedicadas por persona).</li>
+      </ul>
+
+      <div class="note-box">
+        El resto de módulos del despliegue (tarifas, usuarios, hidrantes, historificación) están registrados bajo
+        la cuenta compartida del equipo — no los incluyo como logro propio en el portfolio hasta poder confirmar
+        con más detalle qué partes concretas hice yo.
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="projects" id="projects">
   <div class="wrap">
-    <p class="section-label">Proyectos — log de sistema</p>
+    <p class="section-label">Proyectos que he construido yo — log de sistema</p>
 
     <!-- PROJECT 1: AuditorIA -->
     <div class="proj-card">
@@ -804,6 +889,70 @@ lista para escalar de 1 a 15 empresas del grupo sin cambios de código.</div>
       </div>
     </div>
 
+    <!-- PROJECT 5: dgt-monitor -->
+    <div class="proj-card">
+      <button class="proj-head" aria-expanded="false">
+        <div class="proj-head-left">
+          <div class="proj-idx">PROJ_05 · REPO PERSONAL · AUTORÍA 100% VERIFICADA</div>
+          <div class="proj-title">dgt-monitor</div>
+          <div class="proj-tagline">Ver de un vistazo si un agente de tráfico está sano, sin entrar a mano en cada log</div>
+          <div class="proj-oneline">
+            Consola web de diagnóstico para los agentes DGT (NearbyAgent) que opero en cliente: normaliza y
+            clasifica el reporte de estado de buses, dispositivos (paneles PMV, ETD, EM) y alarmas, con
+            arquitectura de adaptadores lista para crecer a datos en tiempo real.
+          </div>
+          <div class="proj-badges">
+            <span class="badge solo">Autoría individual — 94/94 commits verificados</span>
+            <span class="badge">FastAPI · Python async</span>
+          </div>
+        </div>
+        <span class="chevron">›</span>
+      </button>
+      <div class="proj-body">
+        <div class="proj-body-inner">
+
+          <div class="note-box">
+            Construido en ~2 semanas con fuerte asistencia de herramientas de IA (la mayoría de commits incluyen
+            co-autoría de Claude) — lo dejo explícito porque creo que saber usar bien estas herramientas es hoy
+            una habilidad más, no algo que ocultar.
+          </div>
+
+          <p class="proj-sub-label">Por qué existe</p>
+          <p style="font-size:14px; color:var(--text-secondary); max-width:64ch;">
+            En mi trabajo habitual pongo en producción y hago troubleshooting de agentes DGT en cliente — verificar
+            que un agente y sus dispositivos (paneles de mensaje variable, detectores, semáforos) funcionan
+            correctamente implicaba revisar logs a mano. Construí este visualizador para verlo de un vistazo.
+          </p>
+
+          <p class="proj-sub-label">Arquitectura</p>
+          <div class="arch-box">Agente DGT (NearbyAgent) <span class="arrow">→</span> status_report
+  <span class="arrow">→</span> backend FastAPI async: normaliza y clasifica
+       (buses · dispositivos PMV/ETD/EM · alarmas · hot list)
+  <span class="arrow">→</span> adaptadores de fuente (extensible a WebSocket / Modbus / OPC-UA en tiempo real)
+  <span class="arrow">→</span> frontend jQuery/Bootstrap</div>
+
+          <p class="proj-sub-label">Escala</p>
+          <table class="metrics">
+            <tr><td>Líneas de código propias</td><td>~13.400</td></tr>
+            <tr><td>Backend Python (routers, dominio, tests)</td><td>~5.000</td></tr>
+            <tr><td>Tiempo de desarrollo</td><td>~2 semanas</td></tr>
+          </table>
+
+          <p class="proj-sub-label">Stack</p>
+          <div class="stack-tags">
+            <span class="stack-tag">FastAPI (async)</span><span class="stack-tag">Python 3.11</span>
+            <span class="stack-tag">jQuery / Bootstrap</span><span class="stack-tag">pytest</span>
+          </div>
+
+          <p class="proj-sub-label">Para el CV / LinkedIn</p>
+          <ul class="bullet-list">
+            <li>Diseñé y construí una consola web de diagnóstico para agentes de campo (tráfico), con un backend FastAPI async que normaliza y clasifica el estado de buses, dispositivos y alarmas en tiempo real.</li>
+            <li>Diseñé una arquitectura de adaptadores de fuente extensible, preparada para pasar de polling a datos en tiempo real (WebSocket/Modbus/OPC-UA) sin rediseñar el core.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
   </div>
 </section>
 
@@ -822,7 +971,8 @@ lista para escalar de 1 a 15 empresas del grupo sin cambios de código.</div>
       <span class="skill-pill">Integración de ERP</span>
       <span class="skill-pill">OAuth 2.0</span>
       <span class="skill-pill">Prometheus / Grafana</span>
-      <span class="skill-pill">Liderazgo técnico</span>
+      <span class="skill-pill">Arquitectura end-to-end</span>
+      <span class="skill-pill">Protocolos IoT (KNX, BACnet, Modbus, MQTT)</span>
     </div>
   </div>
 </section>
